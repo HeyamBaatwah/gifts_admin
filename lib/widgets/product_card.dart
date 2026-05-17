@@ -1,8 +1,24 @@
+
 import 'package:flutter/material.dart';
+import 'package:gift_admin/models/database_methods.dart';
 import 'package:gift_admin/widgets/colors.dart';
 
 class ProductCard extends StatefulWidget {
-  const ProductCard({super.key});
+
+  final String id;
+  final String name;
+  final String category;
+  final String price;
+  final String image;
+
+  const ProductCard({
+    super.key,
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.price,
+    required this.image,
+  });
 
   @override
   State<ProductCard> createState() => ProductCardState();
@@ -10,53 +26,156 @@ class ProductCard extends StatefulWidget {
 
 class ProductCardState extends State<ProductCard> {
 
+  TextEditingController nameController = TextEditingController();
+  TextEditingController categoryController = TextEditingController();
+  TextEditingController priceController = TextEditingController();
+  TextEditingController imageController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
+
     return Container(
+
       height: 200,
+
       decoration: BoxDecoration(
         color: Colors.white,
+
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [BoxShadow(color: shadowColor, blurRadius: 4, spreadRadius: 0, offset: Offset(-4, 4))],
+
+        boxShadow: [
+          BoxShadow(
+            color: shadowColor,
+            blurRadius: 4,
+            spreadRadius: 0,
+            offset: const Offset(-4, 4),
+          ),
+        ],
       ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
         children: [
+
           Container(
-            padding: EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
+
             alignment: Alignment.bottomCenter,
+
             height: 200,
-            child: Image.network("https://raw.githubusercontent.com/HeyamBaatwah/gift_images/main/balloon3.png?raw=true", fit: BoxFit.cover,),
+
+            child: Image.network(
+              widget.image,
+              fit: BoxFit.cover,
+            ),
           ),
 
           Padding(
-            padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
+            padding: const EdgeInsets.only(
+              bottom: 10,
+              left: 10,
+              right: 10,
+            ),
+
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment:
+              MainAxisAlignment.spaceBetween,
+
+              crossAxisAlignment:
+              CrossAxisAlignment.end,
+
               children: [
+
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.end,
+
                   children: [
-                    Text('بالون ازرق', style: TextStyle(color: mainGrey, fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.right, textDirection: TextDirection.rtl,),
-                    Text('500 ر.س', style: TextStyle(color: titleColor, fontSize: 15, fontWeight: FontWeight.bold), textAlign: TextAlign.right, textDirection: TextDirection.rtl,)
+
+                    Text(
+                      widget.name,
+
+                      style: const TextStyle(
+                        color: mainGrey,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                    ),
+
+                    Text(
+                      '${widget.price} ر.س',
+
+                      style: const TextStyle(
+                        color: titleColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                    ),
                   ],
                 ),
-                InkWell(
-                  onTap: () {
-                    _showAddProductDialog(context);
-                  },
-                  child: Container(
-                    height: 35,
-                    width: 35,
-                    decoration: BoxDecoration(
-                        color: mainColor,
-                        borderRadius: BorderRadius.circular(10)
+
+                Row(
+                  children: [
+
+                    InkWell(
+                      onTap: () {
+                        _showAddProductDialog(context);
+                      },
+
+                      child: Container(
+                        height: 35,
+                        width: 35,
+
+                        decoration: BoxDecoration(
+                          color: mainColor,
+                          borderRadius:
+                          BorderRadius.circular(10),
+                        ),
+
+                        child: const Icon(
+                          Icons.edit,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
                     ),
-                    child: Icon(Icons.edit, color: Colors.white, size: 20,),
-                  ),
-                ),
+
+                    const SizedBox(width: 10),
+
+                    InkWell(
+                      onTap: () async {
+
+                        await DatabaseMethods()
+                            .deleteProduct(widget.id);
+                      },
+
+                      child: Container(
+                        height: 35,
+                        width: 35,
+
+                        decoration: BoxDecoration(
+                          color: mainColor,
+                          borderRadius:
+                          BorderRadius.circular(10),
+                        ),
+
+                        child: const Icon(
+                          Icons.delete,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
           )
@@ -64,77 +183,144 @@ class ProductCardState extends State<ProductCard> {
       ),
     );
   }
+
+  // تعديل المنتج
   void _showAddProductDialog(BuildContext context) {
+
+    nameController.text = widget.name;
+    categoryController.text = widget.category;
+    priceController.text = widget.price;
+    imageController.text = widget.image;
+
     showDialog(
       context: context,
+
       builder: (BuildContext context) {
+
         return AlertDialog(
+
           backgroundColor: Colors.white,
+
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
+
           title: const Row(
             children: [
-              Icon(Icons.add_shopping_cart, color: mainColor),
+
+              Icon(
+                Icons.add_shopping_cart,
+                color: mainColor,
+              ),
+
               SizedBox(width: 10),
+
               Text(
                 'تعديل المنتج',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
               ),
             ],
           ),
-          content: const SizedBox(
+
+          content: SizedBox(
             width: 400,
+
             child: Column(
               mainAxisSize: MainAxisSize.min,
+
               children: [
+
                 TextField(
-                  decoration: InputDecoration(
+                  controller: nameController,
+
+                  decoration: const InputDecoration(
                     labelText: 'اسم المنتج',
                     border: OutlineInputBorder(),
                   ),
                 ),
-                SizedBox(height: 15),
+
+                const SizedBox(height: 15),
+
                 TextField(
-                  decoration: InputDecoration(
+                  controller: categoryController,
+
+                  decoration: const InputDecoration(
                     labelText: 'الصنف',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: TextInputType.number,
                 ),
-                SizedBox(height: 15),
+
+                const SizedBox(height: 15),
+
                 TextField(
-                  decoration: InputDecoration(
+                  controller: priceController,
+
+                  decoration: const InputDecoration(
                     labelText: 'السعر',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: TextInputType.number,
                 ),
-                SizedBox(height: 15),
+
+                const SizedBox(height: 15),
+
                 TextField(
-                  decoration: InputDecoration(
+                  controller: imageController,
+
+                  decoration: const InputDecoration(
                     labelText: 'الصوره',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: TextInputType.number,
                 ),
               ],
             ),
           ),
+
           actions: [
+
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
               },
-              child: const Text('إلغاء', style: TextStyle(color: mainGrey)),
+
+              child: const Text(
+                'إلغاء',
+                style: TextStyle(color: mainGrey),
+              ),
             ),
+
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: mainColor),
-              onPressed: () {
-                // هنا تضع منطق حفظ التعديلات لاحقاً
-                Navigator.pop(context); // إغلاق الديالوج بعد الحفظ
+
+              style: ElevatedButton.styleFrom(
+                backgroundColor: mainColor,
+              ),
+
+              onPressed: () async {
+
+                Map<String, dynamic> updateInfo = {
+
+                  "name": nameController.text,
+                  "category": categoryController.text,
+                  "price": priceController.text,
+                  "image": imageController.text,
+                };
+
+                await DatabaseMethods()
+                    .updateProduct(
+                  widget.id,
+                  updateInfo,
+                );
+
+                Navigator.pop(context);
               },
-              child: const Text('حفظ المنتج', style: TextStyle(color: Colors.white)),
+
+              child: const Text(
+                'حفظ المنتج',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );
